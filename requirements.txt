@@ -1,0 +1,12 @@
+# Orchestration
+prefect>=3.0.0
+
+# Database
+pymongo>=4.8.0
+
+# Extraction
+google-play-scraper>=1.2.7
+
+# Data Processing & Config
+pandas>=2.2.0
+python-dotenv>=1.0.1

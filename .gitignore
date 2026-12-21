@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+*.secret
+
+# Local data artifacts (raw data lives in MongoDB)
+data/
+*.csv
+*.json
+*.parquet
+
+# Prefect local state
+.prefect/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
