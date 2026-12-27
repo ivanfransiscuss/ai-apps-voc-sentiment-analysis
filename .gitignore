@@ -10,8 +10,12 @@ __pycache__/
 .env
 *.secret
 
+# Private local blueprints, study notes & prompt playbooks (NEVER pushed to GitHub)
+_local_guides/
+
 # Local data artifacts & exports (stored in MongoDB / local snapshots)
 data/
+tweets-data/
 *.parquet
 *.zip
 
@@ -21,7 +25,7 @@ reference_tiktok_voc/
 # Prefect local state
 .prefect/
 
-# Power BI local binary caches (keep docs/templates, ignore heavy local caches)
+# Power BI local binary caches
 *.pbix
 powerbi/**/*.abf
 powerbi/**/.pbi/localSettings.json

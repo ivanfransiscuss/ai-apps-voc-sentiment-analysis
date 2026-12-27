@@ -1,6 +1,6 @@
 # AI Apps Voice of Customer (VoC) & Aspect Sentiment Pipeline: Google Gemini vs ChatGPT
 
-End-to-end **Data Engineering, GPU NLP, Statistical Analysis, and Business Intelligence** project analyzing Indonesian user feedback for **Google Gemini** (`com.google.android.apps.bard`) vs **ChatGPT** (`com.openai.chatgpt`) across **Google Play Store** and **X (Twitter)**.
+End-to-end **Data Engineering, GPU NLP, Statistical Analysis, and Business Intelligence** project analyzing Indonesian user feedback for **Google Gemini** (`com.google.android.apps.bard`) vs **ChatGPT** (`com.openai.chatgpt`) across **Google Play Store** and social media discussions (**X / Threads**).
 
 ---
 
@@ -11,30 +11,31 @@ Mobile AI assistants compete heavily on daily reliability, reasoning accuracy, m
 Moving beyond basic positive/negative sentiment labels, this project builds a **Voice of Customer (VoC) Intelligence Pipeline** to answer:
 1. **Perception & Rating Paradox:** How well do star ratings align with actual written review sentiment, and how often do users leave paradoxical feedback (e.g., `5★` rating with severe bug complaints)?
 2. **Aspect-Level Pain Points (ABSA):** Across 6 core AI product dimensions—**Accuracy & Reasoning**, **Productivity & Coding**, **Voice/Multimodal & Assistant UI**, **Performance & Bugs**, **Pricing & Usage Limits**, and **Indonesian Language Quality**—where does each product win or lose users?
-3. **Behavioral & Engagement Drivers:** How do complaint length, multi-aspect complexity, and sentiment intensity drive star ratings and community helpfulness votes (`thumbsUpCount`)?
+3. **Behavioral & Engagement Drivers:** How do complaint length, multi-aspect complexity, and sentiment intensity drive star ratings and community helpfulness votes (`thumbsUpCount` / engagement)?
 4. **Product Recommendations:** What concrete engineering and UX priorities should product teams address for Indonesian mobile users?
 
 ---
 
 ## System Architecture (3-Tier Hybrid Pipeline)
 
-This project separates **ETL Data Engineering**, **GPU Deep Learning & Statistics**, and **BI Data Modeling** across the exact environments used in modern analytics teams:
+This project separates **Automated ETL Data Engineering**, **Interactive GPU NLP & Statistical Modeling**, and **BI Semantic Modeling** across three environments:
 
 ```mermaid
 flowchart TD
     subgraph Sources["Multi-Source User Feedback (Indonesia)"]
         PS["Google Play Store<br/>(Newest + Most Relevant Cohorts)"]
-        XT["X / Twitter<br/>(Modular Social Stream / CSV Drop-in)"]
+        SM["X / Threads<br/>(Social Discussions & Comparisons)"]
     end
 
-    subgraph Tier1["Tier 1: Local Data Engineering (Python 3.13 + Prefect 3 + MongoDB)"]
+    subgraph Tier1["Tier 1: Local Data Engineering (.py + Prefect 3 + MongoDB)"]
         BR[("MongoDB + Parquet<br/>Bronze Layer (Raw Immutable)")]
-        TR["Unified Cleaning, Slang Normalization,<br/>Deduplication & Quality Gate"]
-        SV[("MongoDB + Parquet<br/>Silver Layer (28-Col Unified Schema)")]
-        EX["Colab Serve Bundle<br/>(silver_unified_reviews.parquet + Manifest)"]
+        TR["Structural Cleaning, Spam Filtering,<br/>Deduplication & Schema Unification"]
+        SV[("MongoDB + Parquet<br/>Silver Layer (Unified Clean Dataset)")]
+        EX["Served Silver Bundle<br/>(silver_unified_reviews.parquet)"]
     end
 
-    subgraph Tier2["Tier 2: NLP & Statistical Enrichment (Google Colab T4 GPU)"]
+    subgraph Tier2["Tier 2: Interactive NLP & Statistics (.ipynb on Google Colab T4 GPU)"]
+        TXT["Interactive Linguistic Preprocessing<br/>(Indonesian Slang, AI Jargon & Emoji Signals)"]
         NLP["Hybrid Sentiment Engine<br/>(Pretrained IndoBERT GPU + AI Domain Lexicon)"]
         ABSA["Contrast-Clause ABSA<br/>(6 AI Product Aspects)"]
         STAT["Statistical Analysis Suite<br/>(Descriptive, Skewness, IQR, Chi-Square,<br/>Pearson/Spearman, Odds Ratio, Linear Regression R²)"]
@@ -46,9 +47,9 @@ flowchart TD
     end
 
     PS --> BR
-    XT --> BR
+    SM --> BR
     BR --> TR --> SV --> EX
-    EX --> NLP --> ABSA --> STAT --> GOLD
+    EX --> TXT --> NLP --> ABSA --> STAT --> GOLD
     GOLD --> PBI
 ```
 
@@ -58,10 +59,10 @@ flowchart TD
 
 | Layer | Tools & Technologies | Purpose |
 | :--- | :--- | :--- |
-| **Orchestration** | `Prefect 3` | Task orchestration, retries, caching (`--reuse-bronze`), logging, and quality gates |
-| **Database & Storage** | `MongoDB` (`PyMongo`) + `Apache Parquet` (`PyArrow`) | Local Medallion storage (`bronze` / `silver` / `gold`) inspectable in MongoDB Compass + fast columnar exports |
-| **Data Extraction** | `google-play-scraper`, `tweet-harvest` (Node.js) | Dual-cohort Play Store extraction (`NEWEST` + `MOST_RELEVANT`) and modular X/Twitter ingestion |
-| **NLP & ABSA (Colab GPU)** | `PyTorch`, `HuggingFace Transformers` (`IndoBERT`), Regex Contrast-Clause Parser | Batched FP16 Transformer sentiment inference blended with AI-jargon lexicon & 6-aspect clause scoring |
+| **Orchestration** | `Prefect 3` (`.py` modules) | Task orchestration, retries, caching (`--reuse-bronze`), logging, and structural quality gates |
+| **Database & Storage** | `MongoDB` (`PyMongo`) + `Apache Parquet` (`PyArrow`) | Local Medallion storage (`bronze` / `silver` / `gold`) inspectable in MongoDB Compass + columnar exports |
+| **Data Extraction** | `google-play-scraper`, `tweet-harvest` / Social CSV Ingest | Dual-cohort Play Store extraction (`NEWEST` + `MOST_RELEVANT`) and modular X/Threads ingestion |
+| **NLP & ABSA (Colab GPU)** | `Jupyter/Colab (.ipynb)`, `PyTorch`, `HuggingFace Transformers` (`IndoBERT`) | Interactive Indonesian slang normalization, batched FP16 Transformer inference, and 6-aspect clause scoring |
 | **Statistical Analysis** | `SciPy`, `Scikit-Learn`, `Pandas` | Descriptive stats, Skewness, IQR outlier detection, Chi-Square (`p-value`), Pearson & Spearman correlations, Odds Ratios, and Multiple Linear Regression ($R^2$) |
 | **BI & Visualization** | `Power BI Desktop`, `Power Query`, `DAX` | Multi-table Star Schema semantic model and 3-page interactive executive report |
 
@@ -69,11 +70,11 @@ flowchart TD
 
 ## Medallion Data Model & Star Schema
 
-### 1. Local ETL Layers (MongoDB `ai_apps_voc`)
-- **Bronze (`bronze_app_metadata`, `bronze_playstore_reviews`, `bronze_twitter_posts`):** Raw immutable payloads preserved with ingestion timestamps and cohort tags so downstream logic can be re-run without re-scraping.
-- **Silver (`silver_unified_reviews`):** Deduplicated, standardized 28-column dataset featuring **dual text representations**—contextual sentence text (`text_for_transformer`) for IndoBERT tokenization and slang-normalized tokens (`text_clean_norm`) for Indonesian ABSA & n-gram mining—plus automated Data Quality manifest validation.
+### 1. Tier 1 — Structural ETL Layers (Local `.py` + MongoDB `ai_apps_voc`)
+- **Bronze (`bronze_app_metadata`, `bronze_playstore_reviews`, `bronze_social_posts`):** Raw immutable payloads preserved with ingestion timestamps and cohort tags so downstream logic can be re-run without re-scraping.
+- **Silver (`silver_unified_reviews`):** Structurally unified, deduplicated, commercial-spam-filtered dataset combining app reviews and social posts into one consistent schema ready for notebook exploration.
 
-### 2. Gold Analytical Star Schema (Served from Google Colab to Power BI)
+### 2. Tier 2 & 3 — Linguistic Enrichment & Gold Analytical Star Schema (Colab `.ipynb` → Power BI)
 - **Dimension Tables:** `Dim_App`, `Dim_Date`, `Dim_Aspect` (6 AI product aspects), `Dim_Source`
 - **Fact Tables:**
   - `Fact_Reviews` (review-level sentiment polarity, label, rating paradox flag, competitor mention flag, IQR word-count outlier flag)
@@ -99,28 +100,24 @@ flowchart TD
 
 ```text
 ai-apps-voc-sentiment-analysis/
-├── docs/
-│   └── EXECUTION_BLUEPRINT.md              # Full granular architecture, schema, stats & DAX spec
 ├── flows/
-│   └── etl_serve_flow.py                   # Prefect 3 ETL pipeline (Extract -> Bronze -> Silver -> Serve)
+│   └── etl_serve_flow.py                       # Prefect 3 ETL pipeline (Extract -> Bronze -> Silver -> Serve)
 ├── src/
-│   ├── extract/                            # Play Store dual-cohort & modular X/Twitter extractors
-│   ├── transform/                          # Dual text normalizer, schema unifier & quality gates
-│   └── utils/                              # Config, DualStorage (MongoDB + Parquet) & Gold sync helper
+│   ├── extract/                                # Play Store dual-cohort & modular X/Threads extractors
+│   ├── transform/                              # Structural cleaning, spam filter, schema unification & QA
+│   └── utils/                                  # Config, DualStorage (MongoDB + Parquet) & Gold sync helper
 ├── notebooks/
-│   └── 01_colab_nlp_absa_and_statistics.ipynb  # Google Colab T4 GPU NLP, ABSA & Statistical Suite
-├── dashboard/                              # Power BI assets & report previews
-├── tests/                                  # Pytest unit tests for text cleaning, schema & quality rules
-├── .env.example                            # Environment variable template
-├── requirements.txt                        # Local Data Engineering Python dependencies
+│   └── 01_colab_nlp_absa_and_statistics.ipynb  # Interactive NLP cleaning, IndoBERT GPU, ABSA & Statistics
+├── dashboard/                                  # Power BI assets & report previews
+├── tests/                                      # Pytest unit tests for ETL schema & quality rules
+├── .env.example                                # Environment variable template
+├── requirements.txt                            # Local Data Engineering Python dependencies
 └── README.md
 ```
 
-> For the complete micro-level engineering specification—including exact column contracts, regex normalization rules, statistical formulas, Star Schema relationships, and verbatim Power BI DAX measures—see **[docs/EXECUTION_BLUEPRINT.md](docs/EXECUTION_BLUEPRINT.md)**.
-
 ---
 
-## Quick Start (Local Tier 1 Setup)
+## Quick Start (Local ETL Setup)
 
 ```powershell
 # 1. Activate virtual environment
@@ -129,7 +126,7 @@ ai-apps-voc-sentiment-analysis/
 # 2. Configure environment variables (uses mongodb://localhost:27017 by default)
 Copy-Item .env.example .env
 
-# 3. (After Milestone 2 implementation) Run Prefect ETL & export Silver bundle for Google Colab
+# 3. Run Prefect ETL & export unified Silver dataset for Google Colab
 python -m flows.etl_serve_flow --newest-count 7500 --relevant-count 3500
 ```
 
@@ -137,8 +134,8 @@ python -m flows.etl_serve_flow --newest-count 7500 --relevant-count 3500
 
 ## Project Roadmap
 
-- [x] **Milestone 0 — Architecture & Specification:** Repository setup, MongoDB & Prefect environment verification, and full 3-tier technical blueprint (`docs/EXECUTION_BLUEPRINT.md`).
-- [ ] **Milestone 1 — Multi-Source Bronze Ingestion:** `DualStorage` (MongoDB + Parquet), dual-cohort Play Store scraper (`Gemini` & `ChatGPT`), and modular X/Twitter extractor.
-- [ ] **Milestone 2 — Silver Transformation & Prefect Orchestration:** Dual-mode Indonesian/AI text normalizer, 28-column unified Silver schema, Data Quality gate, `pytest` suite, and Colab bundle export.
-- [ ] **Milestone 3 — Google Colab GPU NLP & Statistical Suite:** Batched `IndoBERT` + AI-lexicon sentiment inference, Contrast-Clause 6-Aspect ABSA, statistical analysis (`Descriptive + Skewness + IQR`, `Chi-Square`, `Pearson/Spearman`, `Odds Ratio`, `Multiple Linear Regression R²`), and Gold Star Schema CSV export.
-- [ ] **Milestone 4 — Power BI Executive Dashboard & Insights Report:** Relational Star Schema modeling, custom `_Measures` DAX catalog, 3-page comparative dashboard, and final product recommendations.
+- [x] **Phase 0 — Project Setup & Architecture:** Repository initialization, local MongoDB & Prefect environment verification, and Medallion + Star Schema design.
+- [ ] **Phase 1 — Multi-Source Data Crawling (Bronze):** Play Store dual-cohort extraction (`Gemini` & `ChatGPT`), X/Threads social ingestion, and raw persistence in MongoDB.
+- [ ] **Phase 2 — Structural ETL & Prefect Orchestration (Silver):** Schema unification, deduplication, commercial spam removal, Data Quality validation, and Parquet export.
+- [ ] **Phase 3 — Interactive NLP, ABSA & Statistical Analysis (Gold on Google Colab GPU):** Linguistic slang normalization, `IndoBERT` + lexicon sentiment inference, 6-aspect Contrast-Clause ABSA, statistical hypothesis/regression analysis, and Star Schema export.
+- [ ] **Phase 4 — Power BI Executive Dashboard & Insights:** Relational Star Schema modeling, custom DAX measures, 3-page comparative dashboard, and product recommendations.
