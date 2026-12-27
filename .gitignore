@@ -5,20 +5,27 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
-.ipynb_checkpoints/
 
 # Environment & Secrets
 .env
 *.secret
 
-# Local data artifacts (raw data lives in MongoDB)
+# Local data artifacts & exports (stored in MongoDB / local snapshots)
 data/
-*.csv
-*.json
 *.parquet
+*.zip
+
+# Isolated reference branch untracked data cache (when switching branches)
+reference_tiktok_voc/
 
 # Prefect local state
 .prefect/
+
+# Power BI local binary caches (keep docs/templates, ignore heavy local caches)
+*.pbix
+powerbi/**/*.abf
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
 
 # OS & Editors
 .DS_Store
