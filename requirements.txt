@@ -1,10 +1,6 @@
-# Tier 1: Local Data Engineering & Orchestration
 prefect>=3.0.0
 pymongo>=4.8.0
 google-play-scraper>=1.2.7
 pandas>=2.2.0
 pyarrow>=17.0.0
 python-dotenv>=1.0.1
-
-# Testing & Quality Gates
-pytest>=8.0.0
