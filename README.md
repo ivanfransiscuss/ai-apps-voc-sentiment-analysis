@@ -62,7 +62,7 @@ python -m flows.etl_serve_flow
 ## Progress
 
 - [x] Project folder setup, MongoDB connection check, and pipeline design
-- [ ] Play Store & X/Threads data collection into MongoDB (`bronze`)
+- [x] Play Store & X/Threads data collection into MongoDB (`bronze`)
 - [ ] Unified table cleaning, spam filtering, and Prefect flow (`silver`)
 - [ ] Indonesian text preprocessing, sentiment/aspect modeling, and statistical analysis in Google Colab (`gold`)
 - [ ] Power BI Star Schema modeling, DAX measures, and comparative dashboard
